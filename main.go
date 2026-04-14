@@ -71,9 +71,11 @@ func writeFile(filename string, data []byte) error {
 	fi, err := os.Stat(filename)
 	if err != nil {
 		return fmt.Errorf("stat: %w", err)
+	} else if fi.IsDir() {
+		return errors.New("file is directory")
 	}
 
-	f, err := os.CreateTemp("", filepath.Base(filename)+".tmp")
+	f, err := os.CreateTemp(filepath.Dir(filename), filepath.Base(filename)+".tmp")
 	if err != nil {
 		return err
 	}
@@ -106,7 +108,9 @@ func writeFile(filename string, data []byte) error {
 }
 
 func run(args *argsT) error {
-	b, err := os.ReadFile("/etc/hosts")
+	const dnsfilename = "/etc/hosts"
+
+	b, err := os.ReadFile(dnsfilename)
 	if err != nil {
 		return fmt.Errorf("read file /etc/hosts: %w", err)
 	}
@@ -143,7 +147,7 @@ func run(args *argsT) error {
 	}
 
 	if nchanges > 0 {
-		return writeFile("/etc/hosts", b)
+		return writeFile(dnsfilename, b)
 	}
 
 	return nil
